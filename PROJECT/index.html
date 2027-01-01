@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GentStyle - Men's Accessories</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Gent<span>Style.</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#products">Products</a>
+        <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-buttons">
+        <button class="login-btn" onclick="openLogin()">Login</button>
+        <button class="cart-btn" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>SHARP STYLE.<br><span>SMART BUYS.</span></h1>
+        <p>Wallets, watches, belts, bags and more, all in one place.</p>
+        <button class="shop-btn" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+    </div>
+</section>
+
+<section class="section" id="categories">
+    <div class="section-heading">
+        <h2>Shop By Category</h2>
+        <p>Find the accessory you need.</p>
+    </div>
+    <div class="categories">
+        <div class="category"><h3>Wallets & Belts</h3><p>Everyday essentials</p></div>
+        <div class="category"><h3>Watches & Jewellery</h3><p>Finish your look</p></div>
+        <div class="category"><h3>Bags & Eyewear</h3><p>Ready to go</p></div>
+        <div class="category"><h3>Winter & Formal</h3><p>Dress for the day</p></div>
+    </div>
+</section>
+
+<section class="section" id="products">
+    <div class="section-heading">
+        <h2>Our Best Sellers</h2>
+        <p>Explore our popular accessories.</p>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+</section>
+
+<section class="banner">
+    <h2>UPGRADE YOUR EVERYDAY.</h2>
+    <p>Find the right accessory for work, travel and occasions.</p>
+    <button class="shop-btn" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Products</button>
+</section>
+
+<footer id="contact">
+    <h2>GentStyle.</h2>
+    <p>Demo store with sample prices.</p>
+    <p>Email: AbesSupport@gmail.com</p>
+    <p>© 2027 GentStyle. All Rights Reserved.</p>
+</footer>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <h2>Welcome to GentStyle</h2>
+        <form onsubmit="login(event)">
+            <input type="email" placeholder="yourname@gmail.com" pattern=".+@gmail\.com" title="Use an email ending in @gmail.com" required>
+            <input type="password" placeholder="Enter Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <button class="close-btn" onclick="closeLogin()">Close</button>
+    </div>
+</div>
+
+<!-- Cart Modal -->
+<div class="modal" id="cartModal">
+    <div class="modal-content cart-content">
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+        <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+        <button id="checkoutBtn" onclick="checkoutCart()">Checkout</button>
+        <button class="close-btn" onclick="closeCart()">Close</button>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <h2>Order Checkout</h2>
+        <p id="checkoutProduct"></p>
+        <form onsubmit="placeOrder(event)">
+            <input type="text" placeholder="Full Name" required>
+            <input type="text" placeholder="Delivery Address" required>
+            <input type="tel" placeholder="Phone Number" required>
+            <select required><option value="">Payment method</option><option>Cash on delivery</option><option>UPI</option></select>
+            <button type="submit">Place Order</button>
+        </form>
+        <button class="close-btn" onclick="closeCheckout()">Close</button>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const products = [
+{name:"Classic Leather Wallet",tag:"Brown bifold • Everyday essential",price:1299,img:"https://images.unsplash.com/photo-1627123424574-724758594e93?w=600",desc:"A compact bifold wallet with a timeless leather look and room for cards and cash.",good:"Easy to carry • Classic design",bad:"Needs occasional leather care"},
+{name:"Classic Brown Leather Belt",tag:"Brown leather • Formal & casual wear",price:999,img:"https://images.unsplash.com/photo-1702374114952-22041fd8c880?w=600",desc:"A clean brown belt with a simple buckle, suitable for office trousers and jeans.",good:"Versatile colour • Adjustable fit",bad:"Check waist sizing before ordering"},
+{name:"Aviator Sunglasses",tag:"Classic metal frame",price:1499,img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",desc:"Timeless aviator-inspired sunglasses that add a sharp finish to casual outfits.",good:"Classic silhouette • Lightweight look",bad:"Choose a fit that suits your face"},
+{name:"Everyday Wrist Watch",tag:"Silver case • Analog dial",price:2499,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",desc:"A versatile analog-style watch for daily outfits, office wear and occasions.",good:"Easy to style • Traditional dial",bad:"Avoid water unless rated"},
+{name:"Canvas Backpack",tag:"Daily commute • Travel",price:1899,img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",desc:"A practical backpack with a roomy main compartment for daily essentials.",good:"Useful storage • Casual style",bad:"Large loads can feel heavy"},
+{name:"Baseball Cap",tag:"Cotton casual cap",price:599,img:"https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600",desc:"A relaxed cap that works with T-shirts, denim and weekend outfits.",good:"Easy everyday accessory • Adjustable style",bad:"Keep away from high heat when drying"},
+{name:"Leather Bracelet",tag:"Braided wrist accessory",price:499,img:"https://images.unsplash.com/photo-1506908911832-563e6df36668?w=600",desc:"A subtle bracelet that adds texture to casual and smart-casual looks.",good:"Simple styling • Lightweight",bad:"Not ideal for frequent water exposure"},
+{name:"Stainless Steel Chain",tag:"Silver-tone necklace",price:799,img:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=600",desc:"A minimal chain designed to complement plain tees, shirts and layered outfits.",good:"Minimal look • Easy to pair",bad:"Store separately to reduce scratches"},
+{name:"Leather Card Holder",tag:"Slim pocket design",price:699,img:"https://images.unsplash.com/photo-1676276549687-6f51f6e406b0?w=600",desc:"A slim alternative to a bulky wallet, made for carrying a few essential cards.",good:"Pocket-friendly • Minimal bulk",bad:"Limited cash storage"},
+{name:"Formal Silk-Style Tie",tag:"Office & occasions",price:899,img:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600",desc:"A smart tie to complete formal shirts and suit combinations.",good:"Sharp formal finish • Gift-friendly",bad:"Requires careful storage"},
+{name:"Knitted Winter Scarf",tag:"Soft winter layer",price:1099,img:"https://images.unsplash.com/photo-1737043818804-5b2654929779?w=600",desc:"A versatile scarf that adds warmth and texture to cool-weather outfits.",good:"Warm layering • Easy to style",bad:"Seasonal use"},
+{name:"Leather Keychain",tag:"Everyday carry",price:299,img:"https://images.unsplash.com/photo-1676276550322-7623a2545b24?w=600",desc:"A simple key accessory that keeps keys together and adds a refined detail.",good:"Compact • Useful gift",bad:"Small item can be misplaced"},
+{name:"Metal Cuff Bracelet",tag:"Minimal steel finish",price:649,img:"https://images.unsplash.com/photo-1786052352130-7d89588d9bcf?w=600",desc:"A clean metal cuff for a subtle statement with casual or evening outfits.",good:"Simple design • Easy to combine",bad:"Choose the correct wrist fit"},
+{name:"Leather Duffle Bag",tag:"Weekend travel bag",price:3299,img:"https://images.unsplash.com/photo-1549943872-1af399ac7e3a?w=600",desc:"A roomy weekender-style bag for short trips, gym gear and overnight essentials.",good:"Spacious • Travel-friendly",bad:"Bulkier than a day bag"},
+{name:"Round Frame Sunglasses",tag:"Retro-inspired style",price:1199,img:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600",desc:"Round-frame sunglasses bring a vintage-inspired touch to everyday outfits.",good:"Distinctive shape • Casual styling",bad:"Not every face shape prefers round frames"},
+{name:"Pocket Square",tag:"Suit finishing detail",price:399,img:"https://images.unsplash.com/photo-1685306717197-728608ad91d5?w=600",desc:"A neat pocket square adds colour and personality to blazers and formal suits.",good:"Small style upgrade • Easy to carry",bad:"Needs neat folding"},
+{name:"Wool Beanie",tag:"Cold-weather essential",price:549,img:"https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=600",desc:"A simple knit beanie for chilly days and relaxed streetwear looks.",good:"Warm layer • Casual styling",bad:"Can feel warm indoors"},
+{name:"Leather Gloves",tag:"Winter accessory",price:1399,img:"https://images.unsplash.com/photo-1548883354-94bcfe321cbb?w=600",desc:"A classic pair of gloves to finish winter outfits while keeping hands warm.",good:"Useful in cold weather • Classic look",bad:"Sizing is important"}
+];
+
+const cart = {};          // product index -> quantity
+let checkoutItem = null;  // product index for "Buy Now", null for a cart checkout
+let toastTimer;
+
+const $ = id => document.getElementById(id);
+const formatPrice = amount => "₹" + amount.toLocaleString("en-IN");
+const show = id => $(id).style.display = "flex";
+const hide = id => $(id).style.display = "none";
+
+$("productGrid").innerHTML = products.map((product, index) => `
+    <div class="product">
+        <img src="${product.img}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/fbf6ea/5c0f1f?text=Mens+Accessory'">
+        <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="tag">${product.tag}</p>
+            <div class="price">${formatPrice(product.price)}</div>
+            <details>
+                <summary>Details</summary>
+                <p>${product.desc}</p>
+                <b>Positives</b><ul>${product.good.split(" • ").map(t => `<li>${t}</li>`).join("")}</ul>
+                <b>Negatives</b><ul><li>${product.bad}</li></ul>
+            </details>
+            <div class="product-buttons">
+                <button class="add-btn" onclick="addToCart(${index})">Add to Cart</button>
+                <button class="buy-btn" onclick="buyNow(${index})">Buy Now</button>
+            </div>
+        </div>
+    </div>
+`).join("");
+
+function showToast(message) {
+    $("toast").innerText = message;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2500);
+}
+
+function cartSummary() {
+    let count = 0, total = 0;
+    for (const index in cart) {
+        count += cart[index];
+        total += cart[index] * products[index].price;
+    }
+    return { count, total };
+}
+
+function renderCart() {
+    const { count, total } = cartSummary();
+    $("cartCount").innerText = count;
+    $("cartTotal").innerText = formatPrice(total);
+    $("checkoutBtn").disabled = count === 0;
+
+    $("cartItems").innerHTML = count === 0
+        ? "<p>Your cart is empty.</p>"
+        : Object.entries(cart).map(([index, quantity]) => `
+            <div class="cart-item">
+                <div>
+                    ${products[index].name}
+                    <small>${formatPrice(products[index].price)} × ${quantity} = ${formatPrice(products[index].price * quantity)}</small>
+                </div>
+                <div class="qty">
+                    <button aria-label="Remove one" onclick="changeQuantity(${index}, -1)">−</button>
+                    <span>${quantity}</span>
+                    <button aria-label="Add one" onclick="changeQuantity(${index}, 1)">+</button>
+                </div>
+            </div>
+        `).join("");
+}
+
+function addToCart(index) {
+    cart[index] = (cart[index] || 0) + 1;
+    renderCart();
+    showToast(products[index].name + " added to cart");
+}
+
+function changeQuantity(index, change) {
+    cart[index] += change;
+    if (cart[index] <= 0) delete cart[index];
+    renderCart();
+}
+
+function openCart()  { renderCart(); show("cartModal"); }
+function closeCart() { hide("cartModal"); }
+function openLogin()  { show("loginModal"); }
+function closeLogin() { hide("loginModal"); }
+function closeCheckout() { hide("checkoutModal"); }
+
+function login(event) {
+    event.preventDefault();
+    event.target.reset();
+    closeLogin();
+    showToast("Login successful");
+}
+
+function openCheckout(text) {
+    $("checkoutProduct").innerText = text;
+    show("checkoutModal");
+}
+
+function buyNow(index) {
+    checkoutItem = index;
+    openCheckout(products[index].name + " - " + formatPrice(products[index].price));
+}
+
+function checkoutCart() {
+    const { count, total } = cartSummary();
+    checkoutItem = null;
+    closeCart();
+    openCheckout(count + (count === 1 ? " item" : " items") + " - " + formatPrice(total));
+}
+
+function placeOrder(event) {
+    event.preventDefault();
+
+    // Only a cart checkout empties the cart; "Buy Now" leaves it as it is
+    if (checkoutItem === null) {
+        for (const index in cart) delete cart[index];
+        renderCart();
+    }
+
+    event.target.reset();
+    closeCheckout();
+    showToast("Successfully bought! Thank you for your order");
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
